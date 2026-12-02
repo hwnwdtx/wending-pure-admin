@@ -1,0 +1,27 @@
+# pnpm 11 起，除 auth / registry / TLS / proxy / local-address 外的设置
+# 都只能写在这里（.npmrc 与 package.json 的 pnpm 字段均不再读取）
+
+# 让 scripts 里的 `NODE_OPTIONS=xxx vite` 在 Windows 下可用
+shellEmulator: true
+
+# 依赖构建脚本放行（v11 用本项取代 onlyBuiltDependencies / ignoredBuiltDependencies）
+# 未列出的包一律视为未审查，在 strictDepBuilds（默认 true）下会报 ERR_PNPM_IGNORED_BUILDS
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  "@tailwindcss/oxide": false
+
+# 忽略指定范围的废弃依赖告警
+allowedDeprecatedVersions:
+  abab: "*"
+  are-we-there-yet: "*"
+  domexception: "*"
+  gauge: "*"
+  glob: "*"
+  inflight: "*"
+  lodash.isequal: "*"
+  npmlog: "*"
+  rimraf: "*"
+  sourcemap-codec: "*"
+  stable: "*"
+  w3c-hr-time: "*"

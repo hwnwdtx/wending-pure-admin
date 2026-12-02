@@ -1,16 +1,23 @@
 // 响应式storage
 import type { App } from "vue";
 import Storage from "responsive-storage";
-import { routerArrays } from "@/layout/types";
+import { getRouterArrays } from "@/layout/types";
 import { responsiveStorageNameSpace } from "@/config";
+import { getRuntimeConfig } from "@/config/runtime";
 
 export const injectResponsiveStorage = (app: App, config: PlatformConfigs) => {
   const nameSpace = responsiveStorageNameSpace();
   const configObj = Object.assign(
     {
-      // 国际化 默认中文zh
+      /**
+       * 国际化
+       *
+       * 默认值必须取宿主 `.i18n({ locale })`，不能取平台配置的 `Locale`：
+       * 本函数早于 `setupI18n()` 执行，写进 storage 的值会被后者当成
+       * 「用户已选语言」读走，平台配置的默认值会把宿主配置顶掉
+       */
       locale: Storage.getData("locale", nameSpace) ?? {
-        locale: config.Locale ?? "zh"
+        locale: getRuntimeConfig().i18n.locale
       },
       // layout模式以及主题
       layout: Storage.getData("layout", nameSpace) ?? {
@@ -39,7 +46,7 @@ export const injectResponsiveStorage = (app: App, config: PlatformConfigs) => {
     config.MultiTagsCache
       ? {
           // 默认显示顶级菜单tag
-          tags: Storage.getData("tags", nameSpace) ?? routerArrays
+          tags: Storage.getData("tags", nameSpace) ?? getRouterArrays()
         }
       : {}
   );

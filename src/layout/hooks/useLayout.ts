@@ -1,8 +1,9 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { routerArrays } from "../types";
+import { getRouterArrays } from "../types";
 import { useGlobal } from "@pureadmin/utils";
 import { useMultiTagsStore } from "@/store/modules/multiTags";
+import { getRuntimeConfig } from "@/config/runtime";
 
 export function useLayout() {
   const { $storage, $config } = useGlobal<GlobalPropertiesApi>();
@@ -13,12 +14,13 @@ export function useLayout() {
       useMultiTagsStore().multiTagsCache &&
       (!$storage.tags || $storage.tags.length === 0)
     ) {
-      $storage.tags = routerArrays;
+      $storage.tags = getRouterArrays();
     }
     /** 国际化 */
     if (!$storage.locale) {
-      $storage.locale = { locale: $config?.Locale ?? "zh" };
-      useI18n().locale.value = $config?.Locale ?? "zh";
+      const locale = getRuntimeConfig().i18n.locale;
+      $storage.locale = { locale };
+      useI18n().locale.value = locale;
     }
     /** 导航 */
     if (!$storage.layout) {

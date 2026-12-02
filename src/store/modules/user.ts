@@ -4,7 +4,7 @@ import {
   store,
   router,
   resetRouter,
-  routerArrays,
+  getRouterArrays,
   storageLocal
 } from "../utils";
 import {
@@ -98,7 +98,7 @@ export const useUserStore = defineStore("pure-user", {
       this.roles = [];
       this.permissions = [];
       removeToken();
-      useMultiTagsStoreHook().handleTags("equal", [...routerArrays]);
+      useMultiTagsStoreHook().handleTags("equal", [...getRouterArrays()]);
       resetRouter();
       router.push("/login");
     },

@@ -1,9 +1,16 @@
 import type { FunctionalComponent } from "vue";
-const { VITE_HIDE_HOME } = import.meta.env;
+import { getRuntimeConfig } from "@/config/runtime";
 
-export const routerArrays: Array<RouteConfigs> =
-  VITE_HIDE_HOME === "false"
-    ? [
+/**
+ * 固定标签页（首页）
+ *
+ * 必须在函数内取值：`hideHome` 由宿主的 `.ui({ hideHome })` 决定，
+ * 写到模块顶层会在 `mount()` 之前求值，拿到永远是默认值
+ */
+export function getRouterArrays(): Array<RouteConfigs> {
+  return getRuntimeConfig().ui.hideHome
+    ? []
+    : [
         {
           path: "/welcome",
           name: "Welcome",
@@ -12,8 +19,8 @@ export const routerArrays: Array<RouteConfigs> =
             icon: "ep/home-filled"
           }
         }
-      ]
-    : [];
+      ];
+}
 
 export type routeMetaType = {
   title?: string;

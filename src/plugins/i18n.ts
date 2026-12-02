@@ -111,6 +111,36 @@ export const i18n: I18n = createI18n({
   messages: localesConfigs
 });
 
+/**
+ * 按宿主配置调整语言与语言包，由 `mount()` 启动流程调用
+ *
+ * locale 优先级：本地已存 > 宿主配置 > 默认值。
+ * 语言包采用深合并，同 key 以宿主为准。
+ */
+export function setupI18n(
+  options: {
+    locale?: string;
+    fallbackLocale?: string;
+    messages?: Record<string, Record<string, any>>;
+  } = {}
+): void {
+  const composer = i18n.global as any;
+  if (options.messages) {
+    Object.entries(options.messages).forEach(([locale, message]) => {
+      composer.mergeLocaleMessage(locale, message);
+    });
+  }
+  if (options.locale) {
+    const stored = storageLocal().getItem<StorageConfigs>(
+      `${responsiveStorageNameSpace()}locale`
+    )?.locale;
+    composer.locale.value = stored ?? options.locale;
+  }
+  if (options.fallbackLocale) {
+    composer.fallbackLocale.value = options.fallbackLocale;
+  }
+}
+
 export function useI18n(app: App) {
   app.use(i18n);
 }

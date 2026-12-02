@@ -9,14 +9,15 @@ import tailwindcss from "@tailwindcss/vite";
 import { configCompressPlugin } from "./compress";
 import removeNoMatch from "vite-plugin-router-warn";
 import { visualizer } from "rollup-plugin-visualizer";
-import removeConsole from "vite-plugin-remove-console";
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
 import { codeInspectorPlugin } from "code-inspector-plugin";
 import { vitePluginFakeServer } from "vite-plugin-fake-server";
 
 export async function getPluginsList(
   VITE_CDN: boolean,
-  VITE_COMPRESSION: ViteCompression
+  VITE_COMPRESSION: ViteCompression,
+  /** 是否为 dev server（`vite` / `vite serve`）。库构建时关闭开发期专属插件 */
+  isServe = true
 ): Promise<PluginOption[]> {
   const lifecycle = process.env.npm_lifecycle_event;
   return [
@@ -34,31 +35,39 @@ export async function getPluginsList(
       include: [pathResolve("../locales/**")]
     }),
     /**
-     * 在页面上按住组合键时，鼠标在页面移动即会在 DOM 上出现遮罩层并显示相关信息，点击一下将自动打开 IDE 并将光标定位到元素对应的代码位置
-     * Mac 默认组合键 Option + Shift
-     * Windows 默认组合键 Alt + Shift
+     * 开发期专属：在页面上按住组合键时，鼠标在页面移动即会在 DOM 上出现遮罩层并显示相关信息，
+     * 点击一下将自动打开 IDE 并将光标定位到元素对应的代码位置
+     * Mac 默认组合键 Option + Shift / Windows 默认组合键 Alt + Shift
      * 更多用法看 https://inspector.fe-dev.cn/guide/start.html
      */
-    codeInspectorPlugin({
-      bundler: "vite",
-      hideConsole: true
-    }),
+    isServe
+      ? codeInspectorPlugin({
+          bundler: "vite",
+          hideConsole: true
+        })
+      : null,
     viteBuildInfo(),
     /**
-     * 开发环境下移除非必要的vue-router动态路由警告No match found for location with path
+     * 开发期专属：移除非必要的vue-router动态路由警告 No match found for location with path
      * 非必要具体看 https://github.com/vuejs/router/issues/521 和 https://github.com/vuejs/router/issues/359
-     * vite-plugin-router-warn只在开发环境下启用，只处理vue-router文件并且只在服务启动或重启时运行一次，性能消耗可忽略不计
+     * 该插件本身只在开发环境生效，这里再按 command 收一道，库构建完全不引入
      */
-    removeNoMatch(),
-    // mock支持
-    vitePluginFakeServer({
-      logger: false,
-      include: "mock",
-      infixName: false,
-      enableProd: true
-    }),
-    // svg组件化支持
-    svgLoader(),
+    isServe ? removeNoMatch() : null,
+    // 开发期专属：mock 支持（库产物不该带 mock 中间件）
+    isServe
+      ? vitePluginFakeServer({
+          logger: false,
+          include: "mock",
+          infixName: false,
+          // 与 axios 的 baseURL 对齐，mock 路由才能命中 `/api/*`
+          basename: "/api",
+          enableProd: true
+        })
+      : null,
+    // svg 支持：裸 `.svg` 按资源 URL 处理，需要组件时显式加 `?component`
+    // 不配 defaultImport 时 vite-svg-loader 会把裸 `.svg` 一律编译成 Vue 组件，
+    // 模板里 `<img src="./x.svg">` 拿到的是组件对象，最终渲染成 src="[object Object]"
+    svgLoader({ defaultImport: "url" }),
     // 自动按需加载图标
     Icons({
       compiler: "vue3",
@@ -66,8 +75,8 @@ export async function getPluginsList(
     }),
     VITE_CDN ? (await import("./cdn")).cdn : null,
     configCompressPlugin(VITE_COMPRESSION),
-    // 线上环境删除console
-    removeConsole({ external: ["src/assets/iconfont/iconfont.js"] }),
+    // 注：不再使用 removeConsole。源码里的 console 都是 error / warn 级别的排查日志，
+    // 库产物删掉会让使用方定位问题更困难
     // 打包分析
     lifecycle === "report"
       ? visualizer({ open: true, brotliSize: true, filename: "report.html" })

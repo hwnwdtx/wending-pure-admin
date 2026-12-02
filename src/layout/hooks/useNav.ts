@@ -1,5 +1,6 @@
 import { storeToRefs } from "pinia";
 import { getConfig } from "@/config";
+import { getRuntimeConfig } from "@/config/runtime";
 import { useRouter } from "vue-router";
 import { emitter } from "@/utils/mitt";
 import Avatar from "@/assets/user.jpg";
@@ -138,9 +139,14 @@ export function useNav() {
     return remainingPaths.includes(path);
   }
 
-  /** 获取`logo` */
+  /**
+   * 获取`logo`
+   *
+   * 优先取宿主配置 `.ui({ logo })`；未设置时回落到 `public/logo.svg`。
+   * 该文件不随库产物分发，由宿主 `public/` 提供。
+   */
   function getLogo() {
-    return new URL("/logo.svg", import.meta.url).href;
+    return getRuntimeConfig().ui.logo || "/logo.svg";
   }
 
   return {

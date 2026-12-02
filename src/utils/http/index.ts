@@ -17,6 +17,11 @@ import { useUserStoreHook } from "@/store/modules/user";
 
 // 相关配置请参考：www.axios-js.com/zh-cn/docs/#axios-request-config-1
 const defaultConfig: AxiosRequestConfig = {
+  /**
+   * 所有接口统一以 `/api` 开头，接口定义里只写资源路径（如 `/login`）
+   * 需要对接不同前缀时，单次请求传 `{ baseURL: "/xxx" }` 即可覆盖
+   */
+  baseURL: "/api",
   // 请求超时时间
   timeout: 10000,
   headers: {
@@ -45,8 +50,40 @@ class PureHttp {
   /** 初始化配置对象 */
   private static initConfig: PureHttpRequestConfig = {};
 
+  /** 免 `token` 的 url 后缀白名单，可由 `.http({ tokenWhiteList })` 覆盖 */
+  private static tokenWhiteList: string[] = ["/refresh-token", "/login"];
+
   /** 保存当前`Axios`实例对象 */
   private static axiosInstance: AxiosInstance = Axios.create(defaultConfig);
+
+  /**
+   * 运行时配置请求实例
+   *
+   * `Axios.create` 在模块顶层执行，此时宿主配置尚未写入，
+   * 因此 `baseURL` 等字段不通过 `create` 传递，统一在这里覆盖
+   */
+  public setup(
+    config: {
+      baseURL?: string;
+      timeout?: number;
+      headers?: Record<string, string>;
+      tokenWhiteList?: string[];
+    } = {}
+  ): void {
+    const { baseURL, timeout, headers, tokenWhiteList } = config;
+    if (baseURL !== undefined) {
+      PureHttp.axiosInstance.defaults.baseURL = baseURL;
+    }
+    if (timeout !== undefined) {
+      PureHttp.axiosInstance.defaults.timeout = timeout;
+    }
+    if (headers) {
+      Object.assign(PureHttp.axiosInstance.defaults.headers.common, headers);
+    }
+    if (tokenWhiteList) {
+      PureHttp.tokenWhiteList = tokenWhiteList;
+    }
+  }
 
   /** 重连原始请求 */
   private static retryOriginalRequest(config: PureHttpRequestConfig) {
@@ -72,8 +109,7 @@ class PureHttp {
           return config;
         }
         /** 请求白名单，放置一些不需要`token`的接口（通过设置请求白名单，防止`token`过期后再请求造成的死循环问题） */
-        const whiteList = ["/refresh-token", "/login"];
-        return whiteList.some(url => config.url.endsWith(url))
+        return PureHttp.tokenWhiteList.some(url => config.url.endsWith(url))
           ? config
           : new Promise(resolve => {
               const data = getToken();

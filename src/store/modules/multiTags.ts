@@ -8,7 +8,7 @@ import {
   isNumber,
   isBoolean,
   getConfig,
-  routerArrays,
+  getRouterArrays,
   storageLocal,
   responsiveStorageNameSpace
 } from "../utils";
@@ -24,7 +24,7 @@ export const useMultiTagsStore = defineStore("pure-multiTags", {
           `${responsiveStorageNameSpace()}tags`
         )
       : ([
-          ...routerArrays,
+          ...getRouterArrays(),
           ...usePermissionStoreHook().flatteningRoutes.filter(
             v => v?.meta?.fixedTag
           )
