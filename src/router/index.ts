@@ -150,9 +150,9 @@ router.beforeEach((to: ToRouteType, _from) => {
     return whiteList.includes(to.fullPath) ? _from.fullPath : undefined;
   }
   if (Cookies.get(multipleTabsKey) && userInfo) {
-    // 无权限跳转403页面
+    // 无权限跳转403（整页，不带布局）
     if (to.meta?.roles && !isOneOfArray(to.meta?.roles, userInfo?.roles)) {
-      return { path: "/error/403" };
+      return { path: "/access-denied" };
     }
     // 开启隐藏首页后在浏览器地址栏手动输入首页welcome路由则跳转到404页面
     if (VITE_HIDE_HOME === "true" && to.fullPath === "/welcome") {

@@ -9,12 +9,15 @@ import {
   __APP_INFO__
 } from "./build/utils";
 
-export default async ({ mode }: ConfigEnv): Promise<UserConfigExport> => {
+export default async ({ mode, command }: ConfigEnv): Promise<UserConfigExport> => {
   const { VITE_CDN, VITE_PORT, VITE_COMPRESSION, VITE_PUBLIC_PATH } =
     wrapperEnv(loadEnv(mode, root));
   return {
     base: VITE_PUBLIC_PATH,
     root,
+    // dev 下保留 public：框架自跑（pnpm dev）要靠它取 platform-config.json / logo.svg
+    // 库构建不复制 public：宿主工程自带 public，库产物只放编译结果
+    publicDir: command === "serve" ? "public" : false,
     resolve: {
       alias
     },
