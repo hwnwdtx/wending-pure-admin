@@ -210,6 +210,6 @@ const transitionMain = defineComponent({
 }
 
 .main-content {
-  margin: 24px;
+  margin: var(--pure-theme-main-content-margin);
 }
 </style>
