@@ -238,12 +238,12 @@ function deleteDynamicTag(obj: any, current: any, tag?: string) {
     other?: boolean
   ): void => {
     if (other) {
+      // 隐藏首页且菜单为空时 `getTopMenu()` 返回 undefined，过滤掉避免污染标签
       useMultiTagsStoreHook().handleTags(
         "equal",
-        [
-          getRuntimeConfig().ui.hideHome ? toRaw(getTopMenu()) : fixedTags,
-          obj
-        ].flat()
+        [getRuntimeConfig().ui.hideHome ? toRaw(getTopMenu()) : fixedTags, obj]
+          .flat()
+          .filter(Boolean)
       );
     } else {
       useMultiTagsStoreHook().handleTags("splice", "", {

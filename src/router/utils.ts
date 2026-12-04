@@ -394,11 +394,16 @@ function handleTopMenu(route) {
   }
 }
 
-/** 获取所有菜单中的第一个菜单（顶级菜单）*/
-function getTopMenu(tag = false): menuType {
-  const topMenu = handleTopMenu(
-    usePermissionStoreHook().wholeMenus[0]?.children[0]
-  );
+/**
+ * 获取所有菜单中的第一个菜单（顶级菜单）
+ *
+ * 隐藏首页后菜单里可能一个业务项都没有（宿主未注入任何路由），此时返回
+ * `undefined`，由调用方决定落到哪个页面，不要在这里抛错
+ */
+function getTopMenu(tag = false): menuType | undefined {
+  const wholeMenus = usePermissionStoreHook().wholeMenus;
+  const topMenu = handleTopMenu(wholeMenus[0]?.children?.[0] ?? wholeMenus[0]);
+  if (!topMenu) return undefined;
   tag && useMultiTagsStoreHook().handleTags("push", topMenu);
   return topMenu;
 }

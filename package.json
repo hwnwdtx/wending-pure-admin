@@ -1,7 +1,9 @@
 {
   "name": "wending-pure-admin",
   "version": "7.0.0",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "main": "dist/wending-pure-admin.js",
   "module": "dist/wending-pure-admin.js",
   "types": "dist/wending-pure-admin.d.ts",
@@ -34,7 +36,8 @@
     "lint:prettier": "prettier --write  \"src/**/*.{js,ts,json,tsx,css,scss,vue,html,md}\"",
     "lint:stylelint": "stylelint --cache --fix \"**/*.{html,vue,css,scss}\" --cache-location node_modules/.cache/stylelint/",
     "lint": "pnpm lint:eslint && pnpm lint:prettier && pnpm lint:stylelint",
-    "prepare": "husky"
+    "prepare": "husky",
+    "pack": "pnpm pack --pack-destination ./dist"
   },
   "keywords": [
     "vue-pure-admin",

@@ -103,7 +103,8 @@ export function useNav() {
   }
 
   function backTopMenu() {
-    router.push(getTopMenu()?.path);
+    const topPath = getTopMenu()?.path;
+    if (topPath) router.push(topPath);
   }
 
   function onPanel() {

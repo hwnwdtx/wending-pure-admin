@@ -57,7 +57,9 @@ const onLogin = async (formEl: FormInstance | undefined) => {
           // 获取后端路由
           await initRouter();
           disabled.value = true;
-          router.push(getTopMenu(true).path).then(() => {
+          // 隐藏首页且宿主没有业务路由时没有可落点，兜底到 404 页
+          const target = getTopMenu(true)?.path ?? "/error/404";
+          router.push(target).then(() => {
             message(t("login.pureLoginSuccess"), { type: "success" });
           });
         })
