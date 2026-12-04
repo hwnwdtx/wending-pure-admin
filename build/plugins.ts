@@ -39,11 +39,27 @@ export async function getPluginsList(
      * 点击一下将自动打开 IDE 并将光标定位到元素对应的代码位置
      * Mac 默认组合键 Option + Shift / Windows 默认组合键 Alt + Shift
      * 更多用法看 https://inspector.fe-dev.cn/guide/start.html
+     *
+     * escapeTags：不给「根节点是 fragment / text / teleport」的组件注入 `data-insp-path`。
+     * 插件默认往模板里所有非内置标签注入该属性，这类组件无法把非 props 属性继承到根节点，
+     * Vue 会在控制台打 `Extraneous non-props attributes (data-insp-path) ...` —— 只在 dev 出现，
+     * 构建产物没有该属性，但会刷屏。列进来的三个都是纯容器：
+     * - el-config-provider：只渲染默认插槽，根是 fragment
+     * - ReDialog：模板根是 `v-for` 的 el-dialog，运行时是 fragment
+     * - LayFrame：模板两个根节点（template v-for + div）
+     * 点选容器本身没有定位价值，内层元素照常可点选定位。
+     * 后续新增的同类型组件（多根 / 纯 teleport 根）若又刷这条警告，往这里补标签名即可。
      */
     isServe
       ? codeInspectorPlugin({
           bundler: "vite",
-          hideConsole: true
+          hideConsole: true,
+          // 正则带走 `i`：`ReDialog` 与 `re-dialog` 两种写法都能命中
+          escapeTags: [
+            /^el-config-provider$/i,
+            /^re-?dialog$/i,
+            /^lay-?frame$/i
+          ]
         })
       : null,
     viteBuildInfo(),
