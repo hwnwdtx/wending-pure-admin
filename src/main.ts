@@ -8,7 +8,11 @@ import { createAdminApp } from "./frame";
 
 createAdminApp()
   .router({ history: import.meta.env.VITE_ROUTER_HISTORY || "hash" })
-  .ui({ hideHome: import.meta.env.VITE_HIDE_HOME === "true" })
+  .ui({
+    hideHome: import.meta.env.VITE_HIDE_HOME === "true",
+    hideI18n: import.meta.env.VITE_HIDE_I18N === "true",
+    hideSetting: import.meta.env.VITE_HIDE_SETTING === "true"
+  })
   // 框架自跑时读取 public/platform-config.json，与宿主默认行为不同
   .platformSource("/platform-config.json")
   .mount("#app")

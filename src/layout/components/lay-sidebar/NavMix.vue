@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { isAllEmpty } from "@pureadmin/utils";
+import { getRuntimeConfig } from "@/config/runtime";
 import { useNav } from "@/layout/hooks/useNav";
 import { transformI18n } from "@/plugins/i18n";
 import LaySearch from "../lay-search/index.vue";
 import LayNotice from "../lay-notice/index.vue";
-import { ref, toRaw, watch, onMounted, nextTick } from "vue";
+import { ref, toRaw, watch, computed, onMounted, nextTick } from "vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { getParentPaths, findRouteByPath } from "@/router/utils";
 import { useTranslationLang } from "../../hooks/useTranslationLang";
@@ -34,6 +35,9 @@ const {
   getDropdownItemStyle,
   getDropdownItemClass
 } = useNav();
+
+const hideI18n = computed(() => getRuntimeConfig().ui.hideI18n);
+const hideSetting = computed(() => getRuntimeConfig().ui.hideSetting);
 
 function getDefaultActive(routePath) {
   const wholeMenus = usePermissionStoreHook().wholeMenus;
@@ -101,7 +105,7 @@ watch(
       <!-- 菜单搜索 -->
       <LaySearch id="header-search" />
       <!-- 国际化 -->
-      <el-dropdown id="header-translation" trigger="click">
+      <el-dropdown v-if="!hideI18n" id="header-translation" trigger="click">
         <div
           class="globalization-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         >
@@ -155,6 +159,7 @@ watch(
         </template>
       </el-dropdown>
       <span
+        v-if="!hideSetting"
         class="set-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         :title="t('buttons.pureOpenSystemSet')"
         @click="onPanel"

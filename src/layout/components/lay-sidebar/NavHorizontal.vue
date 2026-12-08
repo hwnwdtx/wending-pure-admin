@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { emitter } from "@/utils/mitt";
+import { getRuntimeConfig } from "@/config/runtime";
 import { useNav } from "@/layout/hooks/useNav";
 import LaySearch from "../lay-search/index.vue";
 import LayNotice from "../lay-notice/index.vue";
@@ -37,6 +38,9 @@ const {
   getDropdownItemStyle,
   getDropdownItemClass
 } = useNav();
+
+const hideI18n = computed(() => getRuntimeConfig().ui.hideI18n);
+const hideSetting = computed(() => getRuntimeConfig().ui.hideSetting);
 
 const defaultActive = computed(() =>
   !isAllEmpty(route.meta?.activePath) ? route.meta.activePath : route.path
@@ -80,7 +84,7 @@ onMounted(() => {
       <!-- 菜单搜索 -->
       <LaySearch id="header-search" />
       <!-- 国际化 -->
-      <el-dropdown id="header-translation" trigger="click">
+      <el-dropdown v-if="!hideI18n" id="header-translation" trigger="click">
         <div
           class="globalization-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         >
@@ -134,6 +138,7 @@ onMounted(() => {
         </template>
       </el-dropdown>
       <span
+        v-if="!hideSetting"
         class="set-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         :title="t('buttons.pureOpenSystemSet')"
         @click="onPanel"

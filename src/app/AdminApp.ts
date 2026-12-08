@@ -145,7 +145,7 @@ export class AdminApp {
     return this;
   }
 
-  /** 布局开关：`hideHome` 控制首页是否出现在菜单与标签栏 */
+  /** 布局开关：`hideHome` 首页入口、`hideI18n` 国际化按钮、`hideSetting` 设置按钮 */
   public ui(patch: Partial<RuntimeOptions["ui"]>): this {
     if (this.frozen("ui")) return this;
     Object.assign(this.state.ui, patch);

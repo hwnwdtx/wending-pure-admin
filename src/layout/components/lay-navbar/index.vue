@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { getRuntimeConfig } from "@/config/runtime";
 import { useNav } from "@/layout/hooks/useNav";
 import LaySearch from "../lay-search/index.vue";
 import LayNotice from "../lay-notice/index.vue";
@@ -28,6 +30,9 @@ const {
 } = useNav();
 
 const { t, locale, translationCh, translationEn } = useTranslationLang();
+
+const hideI18n = computed(() => getRuntimeConfig().ui.hideI18n);
+const hideSetting = computed(() => getRuntimeConfig().ui.hideSetting);
 </script>
 
 <template>
@@ -50,7 +55,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
       <!-- 菜单搜索 -->
       <LaySearch id="header-search" />
       <!-- 国际化 -->
-      <el-dropdown id="header-translation" trigger="click">
+      <el-dropdown v-if="!hideI18n" id="header-translation" trigger="click">
         <div
           class="globalization-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         >
@@ -106,6 +111,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
         </template>
       </el-dropdown>
       <span
+        v-if="!hideSetting"
         class="set-icon navbar-bg-hover hover:[&>svg]:animate-scale-bounce"
         :title="t('buttons.pureOpenSystemSet')"
         @click="onPanel"

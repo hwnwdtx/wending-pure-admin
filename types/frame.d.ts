@@ -95,6 +95,10 @@ export interface RuntimeOptions {
   ui: {
     /** 首页是否出现在菜单与标签栏，默认 `false` */
     hideHome: boolean;
+    /** 是否隐藏顶栏的国际化按钮，默认 `false`（显示） */
+    hideI18n: boolean;
+    /** 是否隐藏顶栏的设置按钮，默认 `false`（显示） */
+    hideSetting: boolean;
     /**
      * 站点 logo 地址，支持任意 URL 或 data URI
      *

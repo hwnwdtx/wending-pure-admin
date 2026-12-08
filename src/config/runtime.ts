@@ -33,6 +33,8 @@ const DEFAULT_RUNTIME_CONFIG: RuntimeOptions = {
   },
   ui: {
     hideHome: false,
+    hideI18n: false,
+    hideSetting: false,
     logo: "",
     illustration: ""
   },
